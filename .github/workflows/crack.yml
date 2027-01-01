@@ -1,16 +1,18 @@
-name: crack2
+name: crack3
 on:
   workflow_dispatch:
     inputs:
-      hash:
+      targets:
         required: true
-      salt:
-        required: true
+        description: 'JSON list of {"label","hash","salt"}'
       wordlist_url:
         required: true
       label:
         required: false
         default: wl
+      skip_lines:
+        required: false
+        default: "0"
       max_lines:
         required: false
         default: "0"
@@ -39,22 +41,24 @@ jobs:
           else
             curl -sS -L --retry 3 --max-time 300 "$U" -o wl.txt
           fi
+          SK="${{ inputs.skip_lines }}"
           ML="${{ inputs.max_lines }}"
+          if [ "$SK" != "0" ] && [ -n "$SK" ]; then tail -n +$((SK+1)) wl.txt > wl_s.txt; mv wl_s.txt wl.txt; fi
           if [ "$ML" != "0" ] && [ -n "$ML" ]; then head -n "$ML" wl.txt > wl2.txt; mv wl2.txt wl.txt; fi
           wc -l wl.txt
       - run: pip install --quiet bcrypt
       - name: crack
         env:
-          H: ${{ inputs.hash }}
-          S: ${{ inputs.salt }}
+          TARGETS: ${{ inputs.targets }}
           SHARD: ${{ matrix.shard }}
-        run: python crack_slice.py "$H" "$S" wl.txt "$SHARD" 20
+        run: python crack_slice.py "$TARGETS" wl.txt "$SHARD" 20
       - name: report hit privately
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           if [ -s found.txt ]; then
-            BODY="label=${{ inputs.label }} shard=${{ matrix.shard }} hash=${{ inputs.hash }} salt=${{ inputs.salt }} pw=$(cat found.txt | tr '\n' ' ')"
-            gh issue create -R LazyBoy-Me/fab-crack-out -t "HIT ${{ inputs.label }} shard ${{ matrix.shard }}" -b "$BODY" || true
+            while IFS= read -r line; do
+              gh issue create -R LazyBoy-Me/fab-crack-out -t "HIT ${{ inputs.label }} shard ${{ matrix.shard }}" -b "label=${{ inputs.label }} shard=${{ matrix.shard }} $line" || true
+            done < found.txt
           fi
