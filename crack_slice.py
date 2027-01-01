@@ -1,22 +1,18 @@
-import sys, os, multiprocessing as mp, bcrypt
-
-def work(args):
-    h, s, wl, shard, total, w = args
-    stride = total * w
-    offset = shard * w + w_idx if False else shard * 2 + args[5]
-    return None
+import sys, os, time, multiprocessing as mp, bcrypt
 
 def run_slice(args):
     h, s, wl, shard, total, w = args
     stride = total * 2
     offset = shard * 2 + w
     hb = h.encode(); sb = s.encode()
+    t0 = time.time(); n = 0
     for i, line in enumerate(open(wl, 'rb')):
         if i % stride != offset:
             continue
         pw = line.rstrip(b'\r\n')
         if not pw or len(pw) > 200:
             continue
+        n += 1
         try:
             if bcrypt.checkpw(sb + pw, hb):
                 txt = pw.decode('utf-8', 'ignore')
@@ -26,6 +22,9 @@ def run_slice(args):
                 return True
         except Exception:
             pass
+        if n % 5000 == 0:
+            print('progress shard=%d w=%d n=%d %.0fs' % (shard, w, n, time.time()-t0), flush=True)
+    print('worker done shard=%d w=%d n=%d %.0fs' % (shard, w, n, time.time()-t0), flush=True)
     return False
 
 if __name__ == '__main__':

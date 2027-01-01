@@ -1,4 +1,4 @@
-name: crack
+name: crack2
 on:
   workflow_dispatch:
     inputs:
@@ -6,12 +6,15 @@ on:
         required: true
       salt:
         required: true
-      wordlist:
+      wordlist_url:
         required: true
-        default: words.txt
+      label:
+        required: false
+        default: wl
 jobs:
   crack:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -22,19 +25,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: fetch wordlist
+        run: curl -sS -L --retry 3 --max-time 300 "${{ inputs.wordlist_url }}" -o wl.txt && wc -l wl.txt
       - run: pip install --quiet bcrypt
       - name: crack
         env:
           H: ${{ inputs.hash }}
           S: ${{ inputs.salt }}
-          WL: ${{ inputs.wordlist }}
           SHARD: ${{ matrix.shard }}
-        run: python crack_slice.py "$H" "$S" "$WL" "$SHARD" 20
+        run: python crack_slice.py "$H" "$S" wl.txt "$SHARD" 20
       - name: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: found-${{ matrix.shard }}
+          name: found-${{ inputs.label }}-${{ matrix.shard }}
           path: found.txt
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2
