@@ -1,0 +1,11 @@
+[
+ {"name":"mail_admin","url":"https://mail.fabrilife.com/admin"},
+ {"name":"mail_api_status","url":"https://mail.fabrilife.com/api/v1/status"},
+ {"name":"mail_inc_ajax","url":"https://mail.fabrilife.com/inc/ajax/"},
+ {"name":"mail_root","url":"https://mail.fabrilife.com/","extract":[{"name":"csrf","regex":"<input type=\"hidden\" value=\"([0-9a-f]{32,})\">"}]},
+ {"name":"d_props","url":"https://d.fabrilife.com/api/session/properties","extract":[{"name":"version","regex":"\"tag\":\"(v[0-9.]+)\""}]},
+ {"name":"d_login_page","url":"https://d.fabrilife.com/auth/login"},
+ {"name":"util_login","url":"https://util.fabrilife.com/login"},
+ {"name":"texud_root","url":"https://texud.com/","extract":[{"name":"title","regex":"<title[^>]*>(.*?)</title>"}]},
+ {"name":"cloud_root","url":"https://cloud.fabrilife.com/","extract":[{"name":"title","regex":"<title[^>]*>(.*?)</title>"},{"name":"version","regex":"\"version\":\"([^\"]+)\""}]}
+]
