@@ -16,9 +16,9 @@ def run_slice(args):
         try:
             if bcrypt.checkpw(sb + pw, hb):
                 txt = pw.decode('utf-8', 'ignore')
-                print('FOUND:' + txt, flush=True)
                 with open('found.txt', 'a') as f:
                     f.write(txt + '\n')
+                print('SHARD_FOUND shard=%d w=%d n=%d' % (shard, w, n), flush=True)
                 return True
         except Exception:
             pass

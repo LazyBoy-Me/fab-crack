@@ -11,6 +11,9 @@ on:
       label:
         required: false
         default: wl
+      max_lines:
+        required: false
+        default: "0"
 jobs:
   crack:
     runs-on: ubuntu-latest
@@ -36,6 +39,8 @@ jobs:
           else
             curl -sS -L --retry 3 --max-time 300 "$U" -o wl.txt
           fi
+          ML="${{ inputs.max_lines }}"
+          if [ "$ML" != "0" ] && [ -n "$ML" ]; then head -n "$ML" wl.txt > wl2.txt; mv wl2.txt wl.txt; fi
           wc -l wl.txt
       - run: pip install --quiet bcrypt
       - name: crack
@@ -44,11 +49,12 @@ jobs:
           S: ${{ inputs.salt }}
           SHARD: ${{ matrix.shard }}
         run: python crack_slice.py "$H" "$S" wl.txt "$SHARD" 20
-      - name: upload
+      - name: report hit privately
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: found-${{ inputs.label }}-${{ matrix.shard }}
-          path: found.txt
-          if-no-files-found: ignore
-          retention-days: 2
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -s found.txt ]; then
+            BODY="label=${{ inputs.label }} shard=${{ matrix.shard }} hash=${{ inputs.hash }} salt=${{ inputs.salt }} pw=$(cat found.txt | tr '\n' ' ')"
+            gh issue create -R LazyBoy-Me/fab-crack-out -t "HIT ${{ inputs.label }} shard ${{ matrix.shard }}" -b "$BODY" || true
+          fi
