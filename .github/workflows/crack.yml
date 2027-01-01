@@ -1,0 +1,40 @@
+name: crack
+on:
+  workflow_dispatch:
+    inputs:
+      hash:
+        required: true
+      salt:
+        required: true
+      wordlist:
+        required: true
+        default: words.txt
+jobs:
+  crack:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet bcrypt
+      - name: crack
+        env:
+          H: ${{ inputs.hash }}
+          S: ${{ inputs.salt }}
+          WL: ${{ inputs.wordlist }}
+          SHARD: ${{ matrix.shard }}
+        run: python crack_slice.py "$H" "$S" "$WL" "$SHARD" 20
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: found-${{ matrix.shard }}
+          path: found.txt
+          if-no-files-found: ignore
+          retention-days: 1
