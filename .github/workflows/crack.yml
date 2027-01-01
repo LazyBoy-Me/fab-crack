@@ -26,7 +26,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: fetch wordlist
-        run: curl -sS -L --retry 3 --max-time 300 "${{ inputs.wordlist_url }}" -o wl.txt && wc -l wl.txt
+        run: |
+          U="${{ inputs.wordlist_url }}"
+          if echo "$U" | grep -qE '\.tar\.gz$'; then
+            curl -sS -L --retry 3 --max-time 300 "$U" -o wl.tar.gz
+            tar xzf wl.tar.gz
+            F=$(find . -maxdepth 2 -type f -name '*.txt' ! -name 'wl.txt' | head -1)
+            mv "$F" wl.txt
+          else
+            curl -sS -L --retry 3 --max-time 300 "$U" -o wl.txt
+          fi
+          wc -l wl.txt
       - run: pip install --quiet bcrypt
       - name: crack
         env:
